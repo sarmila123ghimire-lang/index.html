@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>2026 | Mama</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;1,400&family=Poppins:wght@300;400&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body, html { width: 100vw; height: 100vh; background: #000; overflow: hidden; font-family: 'Poppins', sans-serif; position: fixed; }
+        body::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle at center, #141008 0%, #000 100%); z-index: 0; }
+        canvas { display: block; position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
+        #ui-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; text-align: center; z-index: 10; pointer-events: none; }
+        #reveal-btn { pointer-events: auto; background: none; border: 1px solid #bf953f; color: #fcf6ba; padding: 18px 45px; font-family: 'Playfair Display', serif; font-size: 1.1rem; letter-spacing: 4px; cursor: pointer; backdrop-filter: blur(10px); transition: 0.6s; }
+        .count-display { font-family: 'Playfair Display', serif; font-size: clamp(6rem, 20vw, 12rem); color: #fff; display: none; }
+        #wish-box { display: none; opacity: 0; transition: opacity 3s ease; }
+        .gold-title { font-family: 'Playfair Display', serif; font-size: clamp(2.2rem, 7vw, 4rem); font-weight: 700; background: linear-gradient(to right, #bf953f, #fcf6ba, #b38728, #fcf6ba); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-size: 200% auto; animation: shine 5s infinite linear; margin-bottom: 5px; }
+        @keyframes shine { to { background-position: 200% center; } }
+        .floating-para { position: fixed; z-index: 5; font-family: 'Poppins', sans-serif; font-size: 1rem; line-height: 1.5; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,1); width: 80%; max-width: 350px; pointer-events: none; opacity: 0; text-align: center; }
+        .highlight { color: #fcf6ba; font-family: 'Playfair Display', serif; font-style: italic; }
+        #message-sub { color: rgba(252, 246, 186, 0.6); letter-spacing: 5px; font-size: 0.8rem; text-transform: uppercase; }
+    </style>
+</head>
+<body>
+    <canvas id="fireworksCanvas"></canvas>
+    <div id="ui-layer">
+        <button id="reveal-btn">FOR MAMA 🤍</button>
+        <div id="count" class="count-display"></div>
+        <div id="wish-box">
+            <h1 class="gold-title">Happy New Year 2026,<br>Mama ✨</h1>
+            <p id="message-sub">Health and happiness always 🌟</p>
+        </div>
+    </div>
+    <script>
+        const canvas = document.getElementById('fireworksCanvas'); const ctx = canvas.getContext('2d');
+        const btn = document.getElementById('reveal-btn'); const countEl = document.getElementById('count'); const wishBox = document.getElementById('wish-box');
+        let particles = []; const aestheticColors = ['#bf953f', '#fcf6ba', '#ffffff', '#ffecd2'];
+        const caringMessages = [
+            "Happy New Year 2026, Mama! ☁️ I hope this year brings you all the comfort and rest you deserve. <span class='highlight'>Please stay healthy and happy. ✨</span>",
+            "Wishing you a beautiful 2026 filled with the same warmth and kindness you give to us. 🤍 <span class='highlight'>You are our heart. 🌟</span>",
+            "May 2026 be gentle to you, Mama. I hope you find many reasons to smile and feel at peace. 🕊️ <span class='highlight'>We love you. ✨</span>",
+            "I pray that 2026 brings you endless blessings and perfect health. 🌙 <span class='highlight'>Take care of yourself, always. 🤍</span>",
+            "To a beautiful 2026 ahead for the most caring person I know. You deserve the world, Mama. 🌟✨"
+        ];
+        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        class Particle {
+            constructor(x, y, color, velocity, friction, decay) { this.x = x; this.y = y; this.color = color; this.velocity = velocity; this.alpha = 1; this.friction = friction; this.decay = decay; this.size = Math.random() * 2 + 0.5; }
+            draw() { ctx.save(); ctx.globalAlpha = this.alpha; ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fillStyle = this.color; ctx.shadowBlur = 10; ctx.shadowColor = this.color; ctx.fill(); ctx.restore(); }
+            update() { this.velocity.x *= this.friction; this.velocity.y *= this.friction; this.velocity.y += 0.02; this.x += this.velocity.x; this.y += this.velocity.y; this.alpha -= this.decay; }
+        }
+        function createBurst(x, y, isGrand = false) {
+            const color = aestheticColors[Math.floor(Math.random() * aestheticColors.length)];
+            const count = isGrand ? 400 : 50; const speedMultiplier = isGrand ? 12 : 5;
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 / count) * i; const speed = Math.random() * speedMultiplier;
+                particles.push(new Particle(x, y, color, { x: Math.cos(angle) * speed, y: Math.sin(angle) * speed }, isGrand ? 0.985 : 0.96, isGrand ? 0.004 : 0.015 ));
+            }
+        }
+        function spawnFloatingParagraph() {
+            const div = document.createElement('div'); div.className = 'floating-para'; div.innerHTML = caringMessages[Math.floor(Math.random() * caringMessages.length)];
+            div.style.left = Math.random() * 10 + 5 + 'vw'; div.style.top = '100vh'; document.body.appendChild(div);
+            const duration = 16000; div.animate([{ transform: 'translateY(0)', opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.8 }, { transform: 'translateY(-110vh)', opacity: 0 }], { duration: duration, easing: 'linear' });
+            setTimeout(() => div.remove(), duration);
+        }
+        function animate() { ctx.fillStyle = 'rgba(0, 0, 0, 0.2)'; ctx.fillRect(0, 0, canvas.width, canvas.height); particles.forEach((p, i) => { if (p.alpha > 0) { p.update(); p.draw(); } else { particles.splice(i, 1); } }); requestAnimationFrame(animate); }
+        btn.addEventListener('click', () => { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); btn.style.display = 'none'; countEl.style.display = 'block';
+            let counter = 3; const timer = setInterval(() => { countEl.innerText = counter; if(counter === 0) { clearInterval(timer); countEl.style.display = 'none'; createBurst(canvas.width / 2, canvas.height / 2, true); setTimeout(() => { wishBox.style.display = 'block'; setTimeout(() => wishBox.style.opacity = '1', 100); startInfiniteMagic(); }, 800); } counter--; }, 1000);
+        });
+        function startInfiniteMagic() { animate(); setInterval(() => createBurst(Math.random() * canvas.width, Math.random() * canvas.height * 0.7, false), 1500); setInterval(spawnFloatingParagraph, 5000); }
+        window.addEventListener('resize', () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; });
+    </script>
+</body>
+</html>
